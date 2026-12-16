@@ -9,7 +9,17 @@ Source document: IRS Publication 583, *Starting a Business and Keeping Records* 
 ## How it works
 
 ```
-Upload form → Default Data Loader (PDF, recursive splitter 1500/200) → Simple Vector Store (insert, key: pub583)
+U## Update (Dec 16, 2026): Reranking
+
+Added Cohere reranking (rerank-v3.5) to retrieval: retrieve 15 chunks, rerank against the question, keep the top 5.
+
+| Measure | Before | After |
+|---|---|---|
+| Eval score | 10/10 | 10/10 |
+| Negative control (planted wrong answer) | Caught | Caught |
+| Runtime | ~3 min | ~6 min |
+
+Reranking held accuracy. The runtime increase came from a 429 rate limit on the Cohere trial key. Next step: a harder test set where the right passage is buried, to measure what reranking adds.Upload form → Default Data Loader (PDF, recursive splitter 1500/200) → Simple Vector Store (insert, key: pub583)
                                                                           ↑ Embeddings: Ollama nomic-embed-text (local)
 
 Chat trigger → AI Agent (Gemini flash-lite) → Tool: pub583_search (Simple Vector Store, retrieve, top 8)
